@@ -133,14 +133,25 @@ func (s *GitHubService) fetchLastPush() (*LastPushResponse, error) {
 		s.login = login
 	}
 
-	// Try 1: Get authenticated user's public events
-	result, err := s.getLastPushFromEvents()
-	if err == nil && result != nil {
-		return result, nil
+	// The public events feed carries branch and commit but can lag by days, and the
+	// repos list is current but has no branch detail: ask both and keep the newest.
+	fromEvents, errEvents := s.getLastPushFromEvents()
+	fromRepos, errRepos := s.getLastPushFromRepos()
+	switch {
+	case fromEvents == nil && fromRepos == nil:
+		if errRepos != nil {
+			return nil, errRepos
+		}
+		return nil, errEvents
+	case fromEvents == nil:
+		return fromRepos, nil
+	case fromRepos == nil:
+		return fromEvents, nil
+	case fromRepos.PushedAt.After(fromEvents.PushedAt.Add(time.Minute)):
+		return fromRepos, nil
+	default:
+		return fromEvents, nil
 	}
-
-	// Try 2: the user's public repos, most recently pushed first
-	return s.getLastPushFromRepos()
 }
 
 func (s *GitHubService) getLastPushFromEvents() (*LastPushResponse, error) {
