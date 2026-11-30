@@ -22,6 +22,8 @@ type Config struct {
 	RateLimitGeneral         int
 	// GitHub
 	GitHubPAT string
+	// n8n webhook that answers new contacts
+	N8NContactWebhook string
 }
 
 // Load reads the application configuration from environment variables and .env file.
@@ -44,7 +46,8 @@ func Load() *Config {
 		RateLimitContact:         getEnvAsInt("RATE_LIMIT_CONTACT", 10),
 		RateLimitGeneral:         getEnvAsInt("RATE_LIMIT_GENERAL", 60),
 		// GitHub
-		GitHubPAT: getEnv("GITHUB_PAT", ""),
+		GitHubPAT:         getEnv("GITHUB_PAT", ""),
+		N8NContactWebhook: getEnv("N8N_CONTACT_WEBHOOK", ""),
 	}
 
 	// Ensure port has a leading colon if not provided

@@ -14,6 +14,8 @@ type ContactRequest struct {
 	Name    string `json:"name"`
 	Email   string `json:"email"`
 	Message string `json:"message"`
+	Lang    string `json:"lang"`    // "es" or "en": the language the visitor was reading
+	Website string `json:"website"` // honeypot, must stay empty
 }
 
 // ContactRecord represents a stored contact submission in the database.

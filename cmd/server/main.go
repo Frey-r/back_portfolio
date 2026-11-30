@@ -33,11 +33,12 @@ func main() {
 	authSvc := services.NewAuthService(db)
 	linkedinSvc := services.NewLinkedInService(cfg, authSvc)
 	githubSvc := services.NewGitHubService(cfg.GitHubPAT)
+	contactFwd := services.NewContactForwarder(cfg.N8NContactWebhook)
 
 	// Initialize Handlers
 	healthHandler := handlers.NewHealthHandler(db)
 	statusHandler := handlers.NewStatusHandler()
-	contactHandler := handlers.NewContactHandler(contactSvc)
+	contactHandler := handlers.NewContactHandler(contactSvc, contactFwd)
 	linkedinHandler := handlers.NewLinkedInHandler(linkedinSvc)
 	authHandler := handlers.NewAuthHandler(cfg, authSvc)
 	githubHandler := handlers.NewGitHubHandler(githubSvc)
