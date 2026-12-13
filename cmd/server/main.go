@@ -33,6 +33,7 @@ func main() {
 	authSvc := services.NewAuthService(db)
 	linkedinSvc := services.NewLinkedInService(cfg, authSvc)
 	githubSvc := services.NewGitHubService(cfg.GitHubPAT)
+	edictoSvc := services.NewEdictoService(cfg.EdictoMCPURL, cfg.EdictoToken, cfg.EdictoProyectoID)
 	contactFwd := services.NewContactForwarder(cfg.N8NContactWebhook)
 
 	// Initialize Handlers
@@ -42,6 +43,7 @@ func main() {
 	linkedinHandler := handlers.NewLinkedInHandler(linkedinSvc)
 	authHandler := handlers.NewAuthHandler(cfg, authSvc)
 	githubHandler := handlers.NewGitHubHandler(githubSvc)
+	edictoHandler := handlers.NewEdictoHandler(edictoSvc)
 
 	// Initialize Rate Limiter
 	contactRateLimiter := middleware.NewRateLimiter(cfg.RateLimitContact, cfg.RateLimitContact)
@@ -62,6 +64,9 @@ func main() {
 
 	// GitHub (Rate Limited)
 	mux.HandleFunc("GET /github/last-push", contactRateLimiter.Limit(githubHandler.HandleLastPush))
+
+	// Edicto: latest real deploy, for the live terminal in Projects (Rate Limited, cached 60 s)
+	mux.HandleFunc("GET /edicto/ultimo-despliegue", contactRateLimiter.Limit(edictoHandler.HandleUltimoDespliegue))
 
 	// Contact Form (Rate Limited)
 	mux.HandleFunc("POST /contact", contactRateLimiter.Limit(contactHandler.HandleSubmit))

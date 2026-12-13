@@ -24,6 +24,10 @@ type Config struct {
 	GitHubPAT string
 	// n8n webhook that answers new contacts
 	N8NContactWebhook string
+	// Edicto: latest real deploy for the portfolio's live terminal (read tools only)
+	EdictoMCPURL     string
+	EdictoToken      string
+	EdictoProyectoID string
 }
 
 // Load reads the application configuration from environment variables and .env file.
@@ -48,6 +52,10 @@ func Load() *Config {
 		// GitHub
 		GitHubPAT:         getEnv("GITHUB_PAT", ""),
 		N8NContactWebhook: getEnv("N8N_CONTACT_WEBHOOK", ""),
+		// Edicto
+		EdictoMCPURL:     getEnv("EDICTO_MCP_URL", "https://panel.edicto.dev/mcp"),
+		EdictoToken:      getEnv("EDICTO_TOKEN", ""),
+		EdictoProyectoID: getEnv("EDICTO_PROYECTO_ID", "6ff6aba14b62ba2c76af9f5e"),
 	}
 
 	// Ensure port has a leading colon if not provided
